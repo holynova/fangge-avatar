@@ -18,25 +18,18 @@ const assets = Object.fromEntries(await Promise.all(Object.entries(assetFiles).m
   [key, await read('cutout/' + name, 'base64')]
 )));
 const cutoutScript = `/*\n${sources}\n${license}\n*/\nconst CUTOUT_ASSETS = ${JSON.stringify(assets)};\n`;
-const examples = await Promise.all(JSON.parse(exampleSources).map(async entry => ({
-  ...entry,
-  src: 'data:image/webp;base64,' + await read('examples/' + entry.id + '.webp', 'base64'),
+const roster = ['trump', 'jobs', 'einstein', 'hepburn', 'jackson', 'swift', 'obama'];
+const catalog = new Map(JSON.parse(exampleSources).map(entry => [entry.id, entry]));
+const examples = await Promise.all(roster.map(async id => ({
+  ...catalog.get(id),
+  src: 'data:image/webp;base64,' + await read('examples/' + id + '.webp', 'base64'),
 })));
-let offlinePhoto;
-try {
-  offlinePhoto = await read('sample-photo.jpg', 'base64');
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
-}
-const localExamples = offlinePhoto ? [
-  { id: 'original', name: '示例照片', label: '原有示例', src: 'data:image/jpeg;base64,' + offlinePhoto }, ...examples,
-] : examples;
-const sampleScript = entries => [
+const sampleScript = [
   `const APP_VERSION = ${JSON.stringify('v' + JSON.parse(pkg).version)};`,
-  `const PORTRAIT_EXAMPLES = ${JSON.stringify(entries).replaceAll('<', '\\u003c')};`,
+  `const PORTRAIT_EXAMPLES = ${JSON.stringify(examples).replaceAll('<', '\\u003c')};`,
 ].join('\n') + '\n';
 const scripts = {
-  'avatar.js': avatar, 'portrait.js': portrait, 'sample.js': sampleScript(publish ? examples : localExamples),
+  'avatar.js': avatar, 'portrait.js': portrait, 'sample.js': sampleScript,
   'cutout-assets.js': cutoutScript, 'cutout.js': cutout, 'prototype.js': app,
 };
 
@@ -50,7 +43,7 @@ if (publish) {
   await mkdir(file('dist/'), { recursive: true });
 }
 await Promise.all([
-  writeFile(file('sample.js'), sampleScript(localExamples)),
+  writeFile(file('sample.js'), sampleScript),
   writeFile(file('cutout-assets.js'), cutoutScript),
   writeFile(file(publish ? 'dist/index.html' : '../方格头像生成器.html'), html),
 ]);

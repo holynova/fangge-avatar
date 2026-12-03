@@ -3,19 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9eef7">
   <title>方格印像 · 头像生成器</title>
-  <meta name="description" content="上传人像或自选五官，制作双色方格头像。提供四档方格精度对比、自动抠图和 PNG 下载。">
+  <meta name="description" content="上传人像或自选五官，制作方格、单色网点或四色套印头像。支持拖捏构图、抠图和透明 PNG 导出。">
   <link rel="stylesheet" href="prototype.css">
 </head>
 <body>
-  <div id="app"></div>
-  <dialog id="example-gallery" class="example-gallery" aria-labelledby="example-title">
-    <div class="gallery-header">
-      <h2 id="example-title">名人头像示例</h2>
-      <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+  <header class="top">
+    <h1><span class="mark" aria-hidden="true"></span>方格印像</h1>
+    <div class="top-links"><span data-version></span><a href="https://github.com/holynova/fangge-avatar" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+  </header>
+  <main id="app" class="workspace">
+    <section class="stage" aria-label="头像画布">
+      <div class="stage-bar">
+        <span data-photo-name></span>
+        <button type="button" data-action="reset-crop" hidden>复位</button>
+        <button type="button" data-action="original" aria-pressed="false">看原图</button>
+        <button type="button" class="primary" data-action="download">下载 PNG</button>
+      </div>
+      <canvas width="512" height="512" data-main></canvas>
+      <p class="notice" data-status role="status" hidden></p>
+    </section>
+    <div class="dock">
+      <nav class="tools" aria-label="编辑工具">
+        <button type="button" data-tool="source" aria-controls="tool-panel" aria-pressed="true">素材</button>
+        <button type="button" data-tool="style" aria-controls="tool-panel" aria-pressed="false">风格</button>
+        <button type="button" data-tool="export" aria-controls="tool-panel" aria-pressed="false">导出</button>
+      </nav>
+      <div class="panel" id="tool-panel"></div>
     </div>
-    <div class="gallery-grid" aria-label="选择示例照片"></div>
-  </dialog>
+  </main>
   <input id="photo-file" type="file" accept="image/*" hidden>
   <p id="announcement" class="sr-only" role="status"></p>
   <script src="avatar.js"></script>

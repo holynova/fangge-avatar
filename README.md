@@ -1,16 +1,16 @@
 # Fangge Avatar
 
-Turn a photo or a portrait you assemble into a two-color, square-dot avatar. The result reads clearly at avatar size and reveals the grid up close.
+Turn a photo or a portrait you assemble into a square-dot, single-ink halftone, or four-color overprint avatar.
 
 [Open the tool](https://tools.xiaosang.cc/fangge-avatar/) · [简体中文](README.zh-CN.md) · [GitHub](https://github.com/holynova/fangge-avatar)
 
-![The custom portrait editor with four grid previews and a blue halftone avatar](assets/readme/screenshot.png)
+![The mobile editor with a portrait preview and three print styles](assets/readme/screenshot.png)
 
 ## How to use it
 
-- Upload a photo or choose from 20 portrait examples. Donald Trump is the default. Automatic background removal is optional and runs in the browser.
-- In the portrait editor, start with one of four presets and customize the face shape, hairstyle, facial features, accessories, or collar.
-- Compare 48, 64, 96, and 128 grid cells side by side. Select a result to download a 384, 512, 768, or 1024 px square PNG.
+- Upload a photo or choose from seven portrait examples. Donald Trump is the default. Drag and pinch the photo to frame it. Optional background removal runs in the browser.
+- Start with one of six illustrated presets and customize the face shape, hairstyle, facial features, accessories, or collar.
+- Compare 384, 512, 768, and 1024 px previews in Export. Download a transparent PNG or keep the paper color within the frame.
 
 ![QR code for the online editor](assets/readme/qr.png)
 
