@@ -3,36 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e9eef7">
+  <meta name="theme-color" content="#f2ede3">
   <title>方格印像 · 头像生成器</title>
-  <meta name="description" content="上传人像或自选五官，制作方格、单色网点或四色套印头像。支持拖捏构图、抠图和透明 PNG 导出。">
+  <meta name="description" content="上传人像照片，制作方格、单色网点或四色套印头像。支持拖动缩放构图、智能抠图、分享卡片与 PNG 导出。">
   <link rel="stylesheet" href="prototype.css">
 </head>
 <body>
-  <header class="top">
-    <h1><span class="mark" aria-hidden="true"></span>方格印像</h1>
-    <div class="top-links"><span data-version></span><a href="https://github.com/holynova/fangge-avatar" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-  </header>
-  <main id="app" class="workspace">
-    <section class="stage" aria-label="头像画布">
-      <div class="stage-bar">
-        <span data-photo-name></span>
-        <button type="button" data-action="reset-crop" hidden>复位</button>
-        <button type="button" data-action="original" aria-pressed="false">看原图</button>
-        <button type="button" class="primary" data-action="download">下载 PNG</button>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h1>方格印像</h1>
       </div>
-      <canvas width="512" height="512" data-main></canvas>
-      <p class="notice" data-status role="status" hidden></p>
-    </section>
-    <div class="dock">
-      <nav class="tools" aria-label="编辑工具">
-        <button type="button" data-tool="source" aria-controls="tool-panel" aria-pressed="true">素材</button>
-        <button type="button" data-tool="style" aria-controls="tool-panel" aria-pressed="false">风格</button>
-        <button type="button" data-tool="export" aria-controls="tool-panel" aria-pressed="false">导出</button>
-      </nav>
-      <div class="panel" id="tool-panel"></div>
+      <div class="top-links">
+        <span data-version></span>
+        <a href="https://github.com/holynova/fangge-avatar" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </header>
+
+    <main id="app" class="studio">
+      <section class="stage-card" aria-label="印像画布">
+        <div class="stage-head">
+          <span class="subject-name" data-photo-name></span>
+          <div class="stage-toggles">
+            <button type="button" class="btn-ghost" data-action="bg-toggle" aria-pressed="true">纸底</button>
+            <button type="button" class="btn-ghost" data-action="original" aria-pressed="false">原图</button>
+          </div>
+        </div>
+
+        <div class="canvas-well" data-drop-zone>
+          <canvas width="512" height="512" data-main tabindex="0" aria-label="头像画布。拖动照片，滚轮或双指缩放。"></canvas>
+          <div class="photo-gesture-cue">拖动构图 · 滚轮缩放</div>
+        </div>
+
+        <div class="crop-bar">
+          <label>
+            <span>缩放</span>
+            <input type="range" data-zoom min="100" max="300" value="112">
+            <span class="crop-val" data-zoom-val>112%</span>
+          </label>
+          <button type="button" class="btn-ghost" data-action="reset-crop" hidden>复位</button>
+        </div>
+
+        <p class="status-line" data-status role="status" hidden></p>
+      </section>
+
+      <section class="workshop" aria-label="参数面板">
+        <div>
+          <div class="section-title">
+            <span>照片</span>
+            <label class="check-label"><input type="checkbox" data-cutout checked>自动抠图</label>
+          </div>
+          <div class="example-grid" data-examples></div>
+        </div>
+
+        <div>
+          <div class="section-title"><span>网格精度</span><span data-res-current>96格 · 768px</span></div>
+          <div class="res-grid" data-qualities></div>
+        </div>
+
+        <div data-color-wrap>
+          <div class="section-title"><span>墨色</span></div>
+          <div class="swatches" data-colors></div>
+        </div>
+
+        <label class="slider-row">
+          <div class="slider-head"><span>墨量</span><output data-density-out>0</output></div>
+          <input type="range" data-density min="-25" max="25" value="0">
+        </label>
+
+        <div>
+          <div class="section-title"><span>风格</span></div>
+          <div class="style-cards" data-styles></div>
+        </div>
+
+        <div>
+          <div class="section-title"><span>外框</span></div>
+          <div class="chips" data-shapes></div>
+        </div>
+
+        <div class="export-actions">
+          <button type="button" class="btn-secondary" data-action="share">分享卡片</button>
+          <button type="button" class="btn-secondary" data-action="copy">复制</button>
+          <button type="button" class="btn-primary" data-action="download">下载 768px</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="share-modal" id="share-dialog">
+    <div class="modal-head">
+      <h2>分享卡片</h2>
+      <button type="button" class="btn-ghost" data-action="close-share">关闭</button>
     </div>
-  </main>
+    <canvas id="share-canvas"></canvas>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" data-action="copy-card">复制</button>
+      <button type="button" class="btn-primary" data-action="save-card">保存卡片</button>
+    </div>
+  </dialog>
+
   <input id="photo-file" type="file" accept="image/*" hidden>
   <p id="announcement" class="sr-only" role="status"></p>
   <script src="avatar.js"></script>

@@ -51,6 +51,7 @@ const PORTRAIT = (() => {
     const path = new Path2D();
     if (shape === 'circle') path.arc(80, 80, 78, 0, Math.PI * 2);
     if (shape === 'rounded') path.roundRect(2, 2, 156, 156, 21);
+    if (shape === 'square') path.rect(2, 2, 156, 156);
     if (shape === 'arch') {
       path.moveTo(3, 158); path.lineTo(3, 80);
       path.arc(80, 80, 77, Math.PI, 0);

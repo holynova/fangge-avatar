@@ -1,29 +1,53 @@
-const shapes = [['circle', '圆形'], ['rounded', '圆角方形'], ['arch', '拱形'], ['octagon', '八角形']];
+const shapes = [['circle', '圆形'], ['rounded', '圆角方形'], ['square', '方形']];
 const qualities = [48, 64, 96, 128];
 const pixelsPerCell = 8;
-const presets = [
-  AVATAR.presets[0],
-  AVATAR.presets[1],
-  { ...AVATAR.presets[2], name: '卷发圆镜' },
-  { ...AVATAR.presets[0], name: '寸头方镜', face: 2, hair: 3, accessory: 2, clothes: 3 },
-  { ...AVATAR.presets[1], name: '长发墨镜', face: 0, hair: 4, accessory: 4, clothes: 2 },
-  AVATAR.presets[3],
-];
-const partGroups = [['轮廓', ['face', 'hair']], ['五官', ['eyes', 'nose', 'mouth']], ['配饰与衣领', ['accessory', 'clothes']]];
-const partKeys = Object.keys(AVATAR.features);
 const exampleLabels = { hepburn: '赫本', jackson: '杰克逊', swift: '泰勒' };
-const initial = PORTRAIT_EXAMPLES.find(({ id }) => id === 'trump');
+const examples = PORTRAIT_EXAMPLES.slice(0, 3);
+const initial = examples.find(({ id }) => id === 'trump') || examples[0];
+
 const state = {
-  tool: 'source', mode: 'photo', style: 'grid', background: 'transparent', quality: 96,
-  autoCutout: true, density: 0, colors: { grid: 0, mono: 1 }, shape: 'circle',
-  crop: { ...PORTRAIT.defaultCrop }, showOriginal: false, partGroup: 0, ...presets[0],
+  mode: 'photo',
+  style: 'grid',
+  background: 'paper',
+  quality: 96,
+  autoCutout: true,
+  density: 0,
+  colors: { grid: 0, mono: 1 },
+  shape: 'circle',
+  crop: { ...PORTRAIT.defaultCrop },
+  showOriginal: false,
 };
+
 const app = document.querySelector('#app');
-const panel = document.querySelector('#tool-panel');
 const surface = document.querySelector('[data-main]');
 const fileInput = document.querySelector('#photo-file');
-const downloadButton = app.querySelector('[data-action="download"]');
+const dropZone = document.querySelector('[data-drop-zone]');
+const zoomSlider = document.querySelector('[data-zoom]');
+const zoomVal = document.querySelector('[data-zoom-val]');
+const resetCropBtn = document.querySelector('[data-action="reset-crop"]');
+const originalBtn = document.querySelector('[data-action="original"]');
+const bgToggleBtn = document.querySelector('[data-action="bg-toggle"]');
+const statusLine = document.querySelector('[data-status]');
+const subjectName = document.querySelector('[data-photo-name]');
+const resCurrent = document.querySelector('[data-res-current]');
+const exampleStrip = document.querySelector('[data-examples]');
+const resGrid = document.querySelector('[data-qualities]');
+const styleCards = document.querySelector('[data-styles]');
+const colorWrap = document.querySelector('[data-color-wrap]');
+const swatches = document.querySelector('[data-colors]');
+const shapeChips = document.querySelector('[data-shapes]');
+const densitySlider = document.querySelector('[data-density]');
+const densityOut = document.querySelector('[data-density-out]');
+const downloadBtn = document.querySelector('[data-action="download"]');
+const copyBtn = document.querySelector('[data-action="copy"]');
+const shareBtn = document.querySelector('[data-action="share"]');
+const shareDialog = document.querySelector('#share-dialog');
+const shareCanvas = document.querySelector('#share-canvas');
 const announcement = document.querySelector('#announcement');
+
+const qrImage = new Image();
+qrImage.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAACUCAYAAAB1PADUAAAAAklEQVR4AewaftIAAATASURBVO3BQY4bSRAEwfAC//9l3znmqYBGJ0fSIszwR6qWnFQtOqladFK16KRq0UnVopOqRSdVi06qFp1ULTqpWnRSteikatFJ1aKTqkUnVYs+eQnIb1IzAblRMwG5UTMBmdRMQN5QcwPkN6l546Rq0UnVopOqRZ8sU7MJyBNqnlBzo+YJNROQSc0bajYB2XRSteikatFJ1aJPvgzIE2qeUDMBmdRMaiYgN2reUHMDZFLzBJAn1HzTSdWik6pFJ1WLPvnHAfkmIDdqJiCTmhs1/ycnVYtOqhadVC365B+n5gkgN2omIDdAngAyqfk/OaladFK16KRq0SdfpuZPAjKpmYBMQCY1N0D+JDV/k5OqRSdVi06qFn2yDMhvAjKpeUPNBGRSc6NmAjKpmYBMam6A/M1OqhadVC06qVqEP/IPAzKpuQFyo+YGyCY1/ycnVYtOqhadVC365CUgk5oJyI2aCcgTam6ATGqeADKpuQFyo+YJIJOaGyCTmgnIjZo3TqoWnVQtOqlahD/yi4A8oeYGyKRmE5BJzQRkUjMBeULNBOQJNU8AmdS8cVK16KRq0UnVok/+MmomIN8E5JvUvKFmAjKpuQFyo2bTSdWik6pFJ1WLPnkJyKTmCTU3aiYgTwC5UTMBmdS8AeRGzQRkUnMDZFIzqbkBMql546Rq0UnVopOqRZ8sA/IGkCfUTEAmNTdAngAyqZmA3Kh5Q80NkBs1k5pNJ1WLTqoWnVQtwh9ZBGRSMwG5UXMD5G+m5gbIpOYGyKTmCSBPqHnjpGrRSdWik6pF+CN/EJAn1ExAbtS8AWRScwNkk5oJyI2aCcgTat44qVp0UrXopGoR/sgXAZnUTEAmNZuATGomIJOaCcgTam6ATGomIE+oeQLIpGbTSdWik6pFJ1WLPvnD1ExA3lBzA2RS84aaGyCTmifUTEAmIDdqftNJ1aKTqkUnVYvwR/4hQCY1E5BJzSYgN2qeAHKjZgIyqZmAPKFm00nVopOqRSdViz55Ccik5gkgk5oJyBNq3gDyBpBJzRtAnlAzAZnUfNNJ1aKTqkUnVYs+eUnNDZAbNTdqJiATkBs1E5BJzRNqJiBPAJnUvAFkUvMnnVQtOqladFK16JNlQCY1E5AJyBNqNgH5JiCTmgnIJiB/0knVopOqRSdViz5ZpuZGzSYgb6jZpGYC8oSaJ4A8AeRGzRsnVYtOqhadVC365CUgv0nNE2reADKpuQEyqZmAPAFkUvOEmgnIpGbTSdWik6pFJ1WLPlmmZhOQJ9TcAJnUTEBugExqboBMaiYgN2o2qZmATGreOKladFK16KRq0SdfBuQJNU+ouQHyhJobIDdAJjVPAHlDzQTkN51ULTqpWnRSteiTfxyQN4DcqLkBMqm5AfKEmgnIDZBJzQ2QTSdVi06qFp1ULfrkf0bNE0CeUHMD5Ak1b6i5ATKp+aaTqkUnVYtOqhZ98mVqvknNDZBvAjKpmYBMaiYgT6iZgNyomYBMajadVC06qVp0UrXok2VAfhOQN9RMQJ5Q8wSQJ9TcqJmA/EknVYtOqhadVC3CH6laclK16KRq0UnVopOqRSdVi06qFp1ULTqpWnRSteikatFJ1aKTqkUnVYtOqhadVC36D8DiKzIir6pOAAAAAElFTkSuQmCC';
+
 const cutouts = new WeakMap();
 const points = new Map();
 let photo = null;
@@ -36,124 +60,8 @@ let paintPanel = false;
 
 document.querySelector('[data-version]').textContent = APP_VERSION;
 
-function choices(key, values, current = state[key]) {
-  return values.map(([value, label]) => `<button type="button" data-setting="${key}" data-value="${value}"
-    aria-pressed="${current === value}">${label}</button>`).join('');
-}
-
-function filter(key, label, values) {
-  return `<fieldset><legend>${label}</legend><div class="choices">${choices(key, values)}</div></fieldset>`;
-}
-
-function photoOptions() {
-  const photos = PORTRAIT_EXAMPLES.map(({ id, name, label, src }) =>
-    `<button type="button" data-example="${id}" aria-pressed="${selectedExample?.id === id}" title="${name}" aria-label="${name}">
-      <img src="${src}" alt="" decoding="async"><span>${exampleLabels[id] || label || name}</span>
-    </button>`).join('');
-  return `<div class="source-actions">
-      <button type="button" data-action="upload">上传照片</button>
-      <label class="cutout"><input type="checkbox" data-cutout ${state.autoCutout ? 'checked' : ''}>自动抠图</label>
-    </div>
-    <div class="gallery" role="group" aria-label="名人示例">${photos}</div>
-    ${selectedExample ? '<details class="credit"><summary>照片来源</summary><p data-credit></p></details>' : ''}`;
-}
-
-function isPreset(preset) {
-  return partKeys.every(key => state[key] === preset[key]);
-}
-
-function partsOptions() {
-  const tabs = partGroups.map(([name], index) =>
-    `<button type="button" data-setting="partGroup" data-value="${index}" aria-pressed="${state.partGroup === index}">${name}</button>`).join('');
-  const fields = partGroups[state.partGroup][1].map(key => {
-    const [label, ...values] = AVATAR.features[key];
-    return filter(key, label, values.map((name, i) => [i, name]));
-  }).join('');
-  return `<div class="gallery presets" role="group" aria-label="人物模板">${presets.map(({ name }, index) =>
-    `<button type="button" data-preset="${index}" aria-pressed="${isPreset(presets[index])}">
-      <canvas width="96" height="96" data-preset-art="${index}" aria-hidden="true"></canvas><span>${name}</span>
-    </button>`).join('')}</div>
-    <div class="segmented" role="group" aria-label="自选部件">${tabs}</div>${fields}`;
-}
-
-function sourceOptions() {
-  return `<div class="segmented" role="group" aria-label="头像来源">
-    ${choices('mode', [['photo', '照片'], ['parts', '自选五官']])}
-    </div>${state.mode === 'photo' ? photoOptions() : partsOptions()}`;
-}
-
-function styleOptions() {
-  const styleCards = PORTRAIT.styles.map(([style, name]) =>
-    `<button type="button" data-setting="style" data-value="${style}" aria-pressed="${state.style === style}">
-      <canvas width="144" height="144" data-style-art="${style}" aria-hidden="true"></canvas><span>${name}</span>
-    </button>`).join('');
-  const colors = PORTRAIT.palettes.map(([label, ink], index) =>
-    `<button type="button" data-setting="color" data-value="${index}" aria-pressed="${state.colors[state.style] === index}"
-      title="${label}" aria-label="${label}"><i style="--ink:${ink}" aria-hidden="true"></i></button>`).join('');
-  return `<div class="style-grid" role="group" aria-label="印像风格">${styleCards}</div>
-    ${state.style === 'cmyk' ? '' : `<fieldset><legend>墨色</legend><div class="choices swatches">${colors}</div></fieldset>`}
-    ${filter('shape', '外框', shapes)}
-    <label class="density"><span>墨量 <output>${state.density}</output></span>
-      <input type="range" data-density min="-25" max="25" value="${state.density}">
-    </label>`;
-}
-
-function exportOptions() {
-  return `<div class="quality-grid" role="group" aria-label="PNG 分辨率">${qualities.map(grid =>
-    `<button type="button" data-quality="${grid}" aria-pressed="${grid === state.quality}">
-      <canvas width="128" height="128" data-quality-art="${grid}" aria-hidden="true"></canvas>
-      <span>${grid * pixelsPerCell} px</span>
-    </button>`).join('')}</div>
-    <div class="segmented" role="group" aria-label="PNG 背景">
-      ${choices('background', [['transparent', '透明'], ['paper', '保留底色']])}
-    </div>`;
-}
-
-function creditLink(label, url) {
-  const link = document.createElement('a');
-  link.textContent = label;
-  link.href = url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  return link;
-}
-
-function renderPanel() {
-  panel.innerHTML = ({ source: sourceOptions, style: styleOptions, export: exportOptions })[state.tool]();
-  const credit = panel.querySelector('[data-credit]');
-  if (credit) {
-    const { author, url, license, licenseUrl } = selectedExample;
-    credit.append(author, ' · ', creditLink('原图（已裁切）', url), ' · ', licenseUrl ? creditLink(license, licenseUrl) : license);
-  }
-  for (const canvas of panel.querySelectorAll('[data-preset-art]')) {
-    const portrait = { ...state, ...presets[Number(canvas.dataset.presetArt)], mode: 'parts', style: 'grid',
-      density: 0, colors: { grid: 0 }, shape: 'circle', background: 'paper' };
-    PORTRAIT.prepare(portrait);
-    PORTRAIT.render(canvas, portrait, 48);
-  }
-}
-
-function refreshStage() {
-  const isPhoto = state.mode === 'photo';
-  const original = app.querySelector('[data-action="original"]');
-  const crop = state.crop;
-  app.querySelector('[data-photo-name]').textContent = isPhoto ? photoName : '自选头像';
-  const reset = app.querySelector('[data-action="reset-crop"]');
-  const resetHasFocus = document.activeElement === reset;
-  reset.hidden = !isPhoto || !photo || (crop.zoom === PORTRAIT.defaultCrop.zoom && !crop.x && !crop.y);
-  original.hidden = !isPhoto || !photo;
-  original.textContent = state.showOriginal ? '看印像' : '看原图';
-  original.setAttribute('aria-pressed', String(state.showOriginal));
-  if (reset.hidden && resetHasFocus) surface.focus({ preventScroll: true });
-  surface.toggleAttribute('data-crop', isPhoto && !!photo);
-  if (isPhoto && photo) surface.tabIndex = 0;
-  else surface.removeAttribute('tabindex');
-  surface.setAttribute('aria-label', isPhoto
-    ? '头像画布。拖动照片，双指缩放。也可用方向键移动、加减键缩放。' : '自选头像预览');
-}
-
 function currentCutout() {
-  if (state.mode !== 'photo' || !state.autoCutout || !photo) return null;
+  if (!state.autoCutout || !photo) return null;
   if (cutouts.has(photo)) return cutouts.get(photo);
   const image = photo;
   const result = { status: 'pending', image: null };
@@ -164,44 +72,65 @@ function currentCutout() {
   }).catch(() => {
     result.status = 'error';
   }).finally(() => {
-    if (photo === image && state.mode === 'photo' && state.autoCutout) paint(true);
+    if (photo === image && state.autoCutout) paint(true);
   });
   return result;
 }
 
-function refreshStatus(cutout) {
+function isCropModified() {
+  return Math.abs(state.crop.zoom - PORTRAIT.defaultCrop.zoom) > 0.01 || Math.abs(state.crop.x) > 0.005 || Math.abs(state.crop.y) > 0.005;
+}
+
+function refreshStage(cutout) {
+  const px = state.quality * pixelsPerCell;
+  subjectName.textContent = photoName;
+  resCurrent.textContent = `${state.quality}格 · ${px}px`;
+  downloadBtn.textContent = `下载 ${px}px`;
+
+  originalBtn.textContent = state.showOriginal ? '印像' : '原图';
+  originalBtn.setAttribute('aria-pressed', String(state.showOriginal));
+  bgToggleBtn.textContent = state.background === 'paper' ? '纸底' : '透明';
+  bgToggleBtn.setAttribute('aria-pressed', String(state.background === 'paper'));
+
+  zoomSlider.value = Math.round(state.crop.zoom * 100);
+  zoomVal.textContent = `${Math.round(state.crop.zoom * 100)}%`;
+  resetCropBtn.hidden = !photo || !isCropModified();
+
   const messages = {
     pending: '正在抠图…',
     empty: '未识别到人物，已使用原图。',
     error: '抠图暂不可用，已使用原图。',
   };
-  const notice = app.querySelector('[data-status]');
-  const photoMode = state.mode === 'photo';
-  const message = photoMode ? photoStatus || messages[cutout?.status] || '' : '';
-  notice.hidden = !message;
-  if (notice.textContent !== message) notice.textContent = message;
-  downloadButton.disabled = photoMode && (!photo || cutout?.status === 'pending');
+  const message = photoStatus || messages[cutout?.status] || '';
+  statusLine.hidden = !message;
+  if (statusLine.textContent !== message) statusLine.textContent = message;
+
+  const disabled = !photo || cutout?.status === 'pending';
+  downloadBtn.disabled = copyBtn.disabled = shareBtn.disabled = disabled;
+}
+
+function refreshMiniCanvases() {
+  for (const c of resGrid.querySelectorAll('[data-quality-art]')) {
+    PORTRAIT.render(c, state, Number(c.dataset.qualityArt));
+  }
+  for (const c of styleCards.querySelectorAll('[data-style-art]')) {
+    PORTRAIT.render(c, { ...state, style: c.dataset.styleArt }, 48);
+  }
 }
 
 function paint(all = false) {
   const cutout = currentCutout();
-  if (state.mode === 'photo' && state.showOriginal) {
+  if (state.showOriginal && photo) {
     PORTRAIT.original(surface, state, photo);
   } else {
     PORTRAIT.prepare(state, photo, cutout?.image);
     PORTRAIT.render(surface, state, state.quality);
   }
-  if (all && state.tool !== 'source') {
-    if (state.mode === 'photo' && state.showOriginal) PORTRAIT.prepare(state, photo, cutout?.image);
-    for (const canvas of panel.querySelectorAll('[data-quality-art]')) {
-      PORTRAIT.render(canvas, state, Number(canvas.dataset.qualityArt));
-    }
-    for (const canvas of panel.querySelectorAll('[data-style-art]')) {
-      PORTRAIT.render(canvas, { ...state, style: canvas.dataset.styleArt }, 48);
-    }
+  if (all) {
+    if (state.showOriginal && photo) PORTRAIT.prepare(state, photo, cutout?.image);
+    refreshMiniCanvases();
   }
-  refreshStage();
-  refreshStatus(cutout);
+  refreshStage(cutout);
 }
 
 function schedulePaint(all = false) {
@@ -215,6 +144,43 @@ function schedulePaint(all = false) {
   });
 }
 
+function renderExamples() {
+  const items = examples.map(ex => `
+    <button type="button" class="thumb-btn" data-example="${ex.id}" aria-pressed="${selectedExample?.id === ex.id}">
+      <img src="${ex.src}" alt="${ex.name}" decoding="async"><span>${exampleLabels[ex.id] || ex.label || ex.name}</span>
+    </button>`).join('');
+  const uploadTile = `
+    <button type="button" class="upload-tile" data-action="upload" aria-label="上传照片">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>上传照片</span>
+    </button>`;
+  exampleStrip.innerHTML = items + uploadTile;
+}
+
+function renderControls() {
+  resGrid.innerHTML = qualities.map(q => `
+    <button type="button" class="res-btn" data-quality="${q}" aria-pressed="${state.quality === q}">
+      <canvas width="128" height="128" data-quality-art="${q}" aria-hidden="true"></canvas>
+      <strong>${q}格</strong><span>${q * pixelsPerCell}px</span>
+    </button>`).join('');
+
+  colorWrap.hidden = state.style === 'cmyk';
+  swatches.innerHTML = PORTRAIT.palettes.map(([label, ink], idx) => `
+    <button type="button" class="swatch-btn" data-color="${idx}" title="${label}" aria-label="${label}" aria-pressed="${state.colors[state.style] === idx}">
+      <i style="--ink-color:${ink}" aria-hidden="true"></i>
+    </button>`).join('');
+
+  styleCards.innerHTML = PORTRAIT.styles.map(([id, name]) => `
+    <button type="button" class="style-card" data-style="${id}" aria-pressed="${state.style === id}">
+      <canvas width="96" height="96" data-style-art="${id}" aria-hidden="true"></canvas><span>${name}</span>
+    </button>`).join('');
+
+  shapeChips.innerHTML = shapes.map(([id, label]) => `
+    <button type="button" class="chip" data-shape="${id}" aria-pressed="${state.shape === id}">${label}</button>`).join('');
+
+  refreshMiniCanvases();
+}
+
 async function loadPhoto(src, name, example = null) {
   const request = ++imageRequest;
   const image = new Image();
@@ -222,11 +188,10 @@ async function loadPhoto(src, name, example = null) {
   try {
     await image.decode();
     if (request !== imageRequest) {
-      if (!example) URL.revokeObjectURL(src);
+      if (!example && src.startsWith('blob:')) URL.revokeObjectURL(src);
       return;
     }
-    if (photo?.src.startsWith('blob:')) URL.revokeObjectURL(photo.src);
-    const restoreFocus = example && app.contains(document.activeElement) && document.activeElement.dataset.example === example.id;
+    if (photo?.src?.startsWith('blob:')) URL.revokeObjectURL(photo.src);
     photo = image;
     photoName = name;
     selectedExample = example;
@@ -234,113 +199,230 @@ async function loadPhoto(src, name, example = null) {
     points.clear();
     state.crop = { ...PORTRAIT.defaultCrop };
     state.showOriginal = false;
-    renderPanel();
+    renderExamples();
     paint(true);
-    if (restoreFocus) panel.querySelector(`[data-example="${example.id}"]`)?.focus({ preventScroll: true });
     announcement.textContent = `已载入 ${name}。`;
   } catch {
-    if (!example) URL.revokeObjectURL(src);
+    if (!example && src.startsWith('blob:')) URL.revokeObjectURL(src);
     if (request !== imageRequest) return;
     photoStatus = '无法读取照片，请试试 JPG、PNG 或 WebP。';
-    refreshStatus(currentCutout());
+    refreshStage(currentCutout());
   }
 }
 
-function download() {
-  if (downloadButton.disabled) return;
-  const size = state.quality * pixelsPerCell;
+function renderOutputCanvas(size = state.quality * pixelsPerCell) {
   const output = document.createElement('canvas');
   output.width = output.height = size;
   PORTRAIT.prepare(state, photo, currentCutout()?.image);
   PORTRAIT.render(output, state, state.quality);
-  const link = document.createElement('a');
-  link.href = output.toDataURL('image/png');
-  const name = PORTRAIT.styles.find(([style]) => style === state.style)[1];
-  link.download = `方格印像-${name}-${size}.png`;
-  link.click();
-  announcement.textContent = `已导出 ${size} × ${size} PNG。`;
+  return output;
 }
 
-function changeTool(button) {
-  state.tool = button.dataset.tool;
-  for (const tab of app.querySelectorAll('[data-tool]')) {
-    tab.setAttribute('aria-pressed', String(tab === button));
+function renderShareCard(targetCanvas) {
+  const W = 750;
+  const H = 1000;
+  targetCanvas.width = W;
+  targetCanvas.height = H;
+  const ctx = targetCanvas.getContext('2d');
+
+  const palette = PORTRAIT.palettes[state.colors[state.style]] || PORTRAIT.palettes[0];
+  const inkColor = state.style === 'cmyk' ? '#1e2436' : palette[1];
+  const paperColor = state.style === 'cmyk' ? '#f5f2eb' : palette[2];
+  const styleName = PORTRAIT.styles.find(([s]) => s === state.style)?.[1] || state.style;
+  const colorName = state.style === 'cmyk' ? 'CMYK 四色' : palette[0];
+  const shapeName = shapes.find(([s]) => s === state.shape)?.[1] || '';
+  const px = state.quality * pixelsPerCell;
+
+  ctx.fillStyle = '#faf7f0';
+  ctx.fillRect(0, 0, W, H);
+
+  const artSize = 638;
+  const artX = (W - artSize) / 2;
+  const artY = 56;
+  ctx.fillStyle = state.background === 'paper' ? paperColor : '#eef1f6';
+  ctx.fillRect(artX, artY, artSize, artSize);
+
+  ctx.drawImage(renderOutputCanvas(artSize), artX, artY, artSize, artSize);
+
+  ctx.fillStyle = '#191714';
+  ctx.font = '700 36px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(photoName || '印像作品', 56, 760);
+
+  ctx.fillStyle = inkColor;
+  ctx.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(`${styleName} · ${colorName} · ${shapeName} · ${state.quality}格 ${px}px`, 56, 800);
+
+  ctx.fillStyle = '#e5decb';
+  ctx.fillRect(56, 832, W - 112, 1.5);
+
+  ctx.fillStyle = inkColor;
+  ctx.fillRect(56, 868, 11, 11);
+  ctx.fillRect(70, 882, 11, 11);
+  ctx.globalAlpha = 0.35;
+  ctx.fillRect(70, 868, 11, 11);
+  ctx.fillRect(56, 882, 11, 11);
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = '#191714';
+  ctx.font = '700 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText('方格印像', 96, 889);
+
+  ctx.fillStyle = '#6c655b';
+  ctx.font = '500 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText('https://tools.xiaosang.cc/fangge-avatar/', 56, 932);
+
+  if (qrImage.complete && qrImage.naturalWidth > 0) {
+    const qrSize = 104;
+    const qrX = W - 56 - qrSize;
+    const qrY = 854;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
+    ctx.drawImage(qrImage, qrX, qrY, qrSize, qrSize);
   }
-  renderPanel();
-  paint(true);
 }
 
-function setOption(button) {
-  const { setting, value } = button.dataset;
-  if (setting === 'color') state.colors[state.style] = Number(value);
-  else state[setting] = typeof state[setting] === 'number' ? Number(value) : value;
-  if (setting === 'mode') {
-    points.clear();
-    state.showOriginal = false;
-  }
-  if (['mode', 'style', 'partGroup'].includes(setting)) {
-    renderPanel();
-    panel.querySelector(`[data-setting="${setting}"][data-value="${value}"]`)?.focus({ preventScroll: true });
-  } else {
-    for (const choice of panel.querySelectorAll(`[data-setting="${setting}"]`)) {
-      choice.setAttribute('aria-pressed', String(choice === button));
-    }
-    for (const preset of panel.querySelectorAll('[data-preset]')) {
-      preset.setAttribute('aria-pressed', String(isPreset(presets[Number(preset.dataset.preset)])));
-    }
-  }
-  paint(true);
+async function copyCanvas(output) {
+  if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return false;
+  const blob = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
+  if (!blob) return false;
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+  return true;
 }
 
-app.addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  const { action, tool, quality, example, preset, setting } = button.dataset;
-  if (tool) return changeTool(button);
-  if (setting) return setOption(button);
-  if (quality) {
-    state.quality = Number(quality);
-    for (const item of panel.querySelectorAll('[data-quality]')) item.setAttribute('aria-pressed', String(item === button));
-    return paint();
-  }
-  if (example) {
-    const entry = PORTRAIT_EXAMPLES.find(({ id }) => id === example);
-    return loadPhoto(entry.src, entry.name, entry);
-  }
-  if (preset !== undefined) {
-    for (const key of partKeys) state[key] = presets[Number(preset)][key];
-    renderPanel();
-    panel.querySelector(`[data-preset="${preset}"]`).focus({ preventScroll: true });
-    return paint();
-  }
-  if (action === 'upload') fileInput.click();
-  if (action === 'download') download();
-  if (action === 'original') {
-    state.showOriginal = !state.showOriginal;
-    paint();
-  }
-  if (action === 'reset-crop') {
-    state.crop = { ...PORTRAIT.defaultCrop };
-    paint(true);
-  }
+exampleStrip.addEventListener('click', e => {
+  if (e.target.closest('[data-action="upload"]')) { fileInput.click(); return; }
+  const btn = e.target.closest('[data-example]');
+  if (!btn) return;
+  const ex = examples.find(x => x.id === btn.dataset.example);
+  if (ex) loadPhoto(ex.src, ex.name, ex);
 });
 
-panel.addEventListener('change', event => {
-  if (!event.target.matches('[data-cutout]')) return;
-  state.autoCutout = event.target.checked;
+resGrid.addEventListener('click', e => {
+  const btn = e.target.closest('[data-quality]');
+  if (!btn) return;
+  state.quality = Number(btn.dataset.quality);
+  renderControls();
+  paint(false);
+});
+
+swatches.addEventListener('click', e => {
+  const btn = e.target.closest('[data-color]');
+  if (!btn) return;
+  state.colors[state.style] = Number(btn.dataset.color);
+  renderControls();
+  paint(true);
+});
+
+styleCards.addEventListener('click', e => {
+  const btn = e.target.closest('[data-style]');
+  if (!btn) return;
+  state.style = btn.dataset.style;
+  renderControls();
+  paint(true);
+});
+
+shapeChips.addEventListener('click', e => {
+  const btn = e.target.closest('[data-shape]');
+  if (!btn) return;
+  state.shape = btn.dataset.shape;
+  renderControls();
+  paint(true);
+});
+
+densitySlider.addEventListener('input', e => {
+  const v = Number(e.target.value);
+  state.density = v;
+  densityOut.textContent = v > 0 ? `+${v}` : v;
+  schedulePaint(true);
+});
+
+document.querySelector('[data-cutout]').addEventListener('change', e => {
+  state.autoCutout = e.target.checked;
   if (state.autoCutout && cutouts.get(photo)?.status === 'error') cutouts.delete(photo);
   paint(true);
 });
-panel.addEventListener('input', event => {
-  if (!event.target.matches('[data-density]')) return;
-  state.density = Number(event.target.value);
-  event.target.closest('label').querySelector('output').textContent = state.density;
+
+zoomSlider.addEventListener('input', e => {
+  if (!photo) return;
+  const targetZoom = Number(e.target.value) / 100;
+  state.crop = PORTRAIT.crop(photo, state.crop, { x: 0, y: 0 }, { x: 0, y: 0 }, targetZoom / state.crop.zoom);
   schedulePaint(true);
 });
+
+resetCropBtn.addEventListener('click', () => {
+  state.crop = { ...PORTRAIT.defaultCrop };
+  paint(true);
+});
+
+originalBtn.addEventListener('click', () => {
+  state.showOriginal = !state.showOriginal;
+  paint(false);
+});
+
+bgToggleBtn.addEventListener('click', () => {
+  state.background = state.background === 'paper' ? 'transparent' : 'paper';
+  paint(true);
+});
+
+downloadBtn.addEventListener('click', () => {
+  if (downloadBtn.disabled) return;
+  const size = state.quality * pixelsPerCell;
+  const link = document.createElement('a');
+  link.href = renderOutputCanvas(size).toDataURL('image/png');
+  const styleName = PORTRAIT.styles.find(([s]) => s === state.style)?.[1] || state.style;
+  link.download = `方格印像-${styleName}-${size}.png`;
+  link.click();
+  announcement.textContent = `已导出 ${size} × ${size} PNG。`;
+});
+
+copyBtn.addEventListener('click', async () => {
+  if (copyBtn.disabled) return;
+  const ok = await copyCanvas(renderOutputCanvas()).catch(() => false);
+  copyBtn.textContent = ok ? '已复制' : '失败';
+  setTimeout(() => { copyBtn.textContent = '复制'; }, 1400);
+});
+
+shareBtn.addEventListener('click', () => {
+  if (shareBtn.disabled) return;
+  renderShareCard(shareCanvas);
+  shareDialog.showModal();
+});
+
+document.querySelector('[data-action="close-share"]').addEventListener('click', () => shareDialog.close());
+document.querySelector('[data-action="save-card"]').addEventListener('click', () => {
+  const card = document.createElement('canvas');
+  renderShareCard(card);
+  const link = document.createElement('a');
+  link.href = card.toDataURL('image/png');
+  link.download = `方格印像-分享卡片-${photoName || '作品'}.png`;
+  link.click();
+});
+document.querySelector('[data-action="copy-card"]').addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  const card = document.createElement('canvas');
+  renderShareCard(card);
+  const ok = await copyCanvas(card).catch(() => false);
+  btn.textContent = ok ? '已复制' : '失败';
+  setTimeout(() => { btn.textContent = '复制'; }, 1400);
+});
+
 fileInput.addEventListener('change', () => {
   const file = fileInput.files[0];
   fileInput.value = '';
-  if (file) loadPhoto(URL.createObjectURL(file), file.name);
+  if (file && file.type.startsWith('image/')) {
+    loadPhoto(URL.createObjectURL(file), file.name.replace(/\.[^.]+$/, ''));
+  }
+});
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    loadPhoto(URL.createObjectURL(file), file.name.replace(/\.[^.]+$/, ''));
+  }
 });
 
 function position(event) {
@@ -354,12 +436,12 @@ function gesture() {
 }
 
 surface.addEventListener('pointerdown', event => {
-  if (!surface.hasAttribute('data-crop') || event.button !== 0 || points.size >= 2) return;
+  if (!photo || event.button !== 0 || points.size >= 2) return;
   points.set(event.pointerId, position(event));
   surface.setPointerCapture(event.pointerId);
 });
 surface.addEventListener('pointermove', event => {
-  if (!points.has(event.pointerId)) return;
+  if (!points.has(event.pointerId) || !photo) return;
   const [previous, distance] = gesture();
   points.set(event.pointerId, position(event));
   const [midpoint, nextDistance] = gesture();
@@ -371,9 +453,15 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     if (points.delete(event.pointerId)) schedulePaint(true);
   });
 }
-
+surface.addEventListener('wheel', event => {
+  if (!photo) return;
+  event.preventDefault();
+  const factor = event.deltaY < 0 ? 1.08 : 1 / 1.08;
+  state.crop = PORTRAIT.crop(photo, state.crop, { x: 0, y: 0 }, { x: 0, y: 0 }, factor);
+  schedulePaint(true);
+}, { passive: false });
 surface.addEventListener('keydown', event => {
-  if (!surface.hasAttribute('data-crop')) return;
+  if (!photo) return;
   const moves = { ArrowLeft: [-.04, 0], ArrowRight: [.04, 0], ArrowUp: [0, -.04], ArrowDown: [0, .04] };
   const move = moves[event.key];
   const scale = { '+': 1.12, '=': 1.12, '-': 1 / 1.12 }[event.key];
@@ -384,6 +472,7 @@ surface.addEventListener('keydown', event => {
   schedulePaint(true);
 });
 
-renderPanel();
+renderExamples();
+renderControls();
 paint();
 loadPhoto(initial.src, initial.name, initial);
