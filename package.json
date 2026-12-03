@@ -1,0 +1,10 @@
+{
+  "name": "fangge-avatar",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node bundle.mjs --site",
+    "build:offline": "node bundle.mjs",
+    "check": "node --check avatar.js && node --check portrait.js && node --check prototype.js && node --check cutout.js && node --check bundle.mjs"
+  }
+}

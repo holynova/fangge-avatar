@@ -1,0 +1,163 @@
+[
+  {
+    "id": "musk",
+    "name": "埃隆·马斯克",
+    "author": "Steve Jurvetson",
+    "url": "https://commons.wikimedia.org/wiki/File:Elon_Musk_2015.jpg",
+    "license": "CC BY 2.0",
+    "label": "马斯克",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "id": "trump",
+    "name": "唐纳德·特朗普",
+    "author": "Shealah Craighead / The White House",
+    "url": "https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait.jpg",
+    "license": "公有领域",
+    "label": "特朗普"
+  },
+  {
+    "id": "einstein",
+    "name": "阿尔伯特·爱因斯坦",
+    "author": "Orren Jack Turner",
+    "url": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head.jpg",
+    "license": "公有领域",
+    "label": "爱因斯坦"
+  },
+  {
+    "id": "jobs",
+    "name": "史蒂夫·乔布斯",
+    "author": "Matthew Yohe",
+    "url": "https://commons.wikimedia.org/wiki/File:Steve_Jobs_Headshot_2010-CROP.jpg",
+    "license": "CC BY-SA 3.0",
+    "label": "乔布斯",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "gates",
+    "name": "比尔·盖茨",
+    "author": "Bogdan Hoyaux / © European Union, 2026",
+    "url": "https://commons.wikimedia.org/wiki/File:Bill_Gates_at_the_European_Commission_-_P067383-987995_(cropped)_5.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+    "id": "zuckerberg",
+    "name": "马克·扎克伯格",
+    "author": "The White House",
+    "url": "https://commons.wikimedia.org/wiki/File:P20260929DT-1655_(55561811540)_(cropped_2).jpg",
+    "license": "公有领域",
+    "label": "扎克伯格"
+  },
+  {
+    "id": "jack-ma",
+    "name": "马云",
+    "author": "Foundations World Economic Forum",
+    "url": "https://commons.wikimedia.org/wiki/File:20th_Anniversary_Schwab_Foundation_Gala_Dinner_(44887783681)_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "id": "curie",
+    "name": "玛丽·居里",
+    "author": "Henri Manuel",
+    "url": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg",
+    "license": "公有领域",
+    "label": "居里夫人"
+  },
+  {
+    "id": "turing",
+    "name": "艾伦·图灵",
+    "author": "Elliott & Fry",
+    "url": "https://commons.wikimedia.org/wiki/File:Alan_turing_header.jpg",
+    "license": "公有领域",
+    "label": "图灵"
+  },
+  {
+    "id": "hawking",
+    "name": "斯蒂芬·霍金",
+    "author": "NASA / StarChild",
+    "url": "https://commons.wikimedia.org/wiki/File:Stephen_Hawking.StarChild.jpg",
+    "license": "公有领域",
+    "label": "霍金"
+  },
+  {
+    "id": "chaplin",
+    "name": "查理·卓别林",
+    "author": "P.D Jankens",
+    "url": "https://commons.wikimedia.org/wiki/File:Charlie_Chaplin.jpg",
+    "license": "公有领域",
+    "label": "卓别林"
+  },
+  {
+    "id": "hepburn",
+    "name": "奥黛丽·赫本",
+    "author": "MGM",
+    "url": "https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_1959.jpg",
+    "license": "公有领域"
+  },
+  {
+    "id": "bruce-lee",
+    "name": "李小龙",
+    "author": "National General Pictures",
+    "url": "https://commons.wikimedia.org/wiki/File:Bruce_Lee_as_Chen_Zhen_(4x5_cropped).jpg",
+    "license": "公有领域"
+  },
+  {
+    "id": "jackie-chan",
+    "name": "成龙",
+    "author": "Segolene Liger",
+    "url": "https://commons.wikimedia.org/wiki/File:Jackie_Chan_(3x4_cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "jackson",
+    "name": "迈克尔·杰克逊",
+    "author": "Matthew Rolston / Epic Records",
+    "url": "https://commons.wikimedia.org/wiki/File:Michael_Jackson_1983_(3x4_cropped)_(contrast).jpg",
+    "license": "公有领域"
+  },
+  {
+    "id": "swift",
+    "name": "泰勒·斯威夫特",
+    "author": "iHeartRadioCA",
+    "url": "https://commons.wikimedia.org/wiki/File:Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_(3).png",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  },
+  {
+    "id": "ronaldo",
+    "name": "克里斯蒂亚诺·罗纳尔多",
+    "author": "Bryan Berlin / WikiPortraits",
+    "url": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "label": "C 罗",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "messi",
+    "name": "利昂内尔·梅西",
+    "author": "Bryan Berlin / WikiPortraits",
+    "url": "https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg",
+    "license": "CC BY-SA 4.0",
+    "label": "梅西",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "yao",
+    "name": "姚明",
+    "author": "World Travel & Tourism Council",
+    "url": "https://commons.wikimedia.org/wiki/File:Yao_Ming_in_2014_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "id": "obama",
+    "name": "贝拉克·奥巴马",
+    "author": "Pete Souza / The White House",
+    "url": "https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg",
+    "license": "公有领域",
+    "label": "奥巴马"
+  }
+]

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方格印像 · 头像生成器</title>
+  <meta name="description" content="上传人像或自选五官，制作双色方格头像。提供四档方格精度对比、自动抠图和 PNG 下载。">
+  <link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+  <div id="app"></div>
+  <dialog id="example-gallery" class="example-gallery" aria-labelledby="example-title">
+    <div class="gallery-header">
+      <h2 id="example-title">名人头像示例</h2>
+      <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+    </div>
+    <div class="gallery-grid" aria-label="选择示例照片"></div>
+  </dialog>
+  <input id="photo-file" type="file" accept="image/*" hidden>
+  <p id="announcement" class="sr-only" role="status"></p>
+  <script src="avatar.js"></script>
+  <script src="portrait.js"></script>
+  <script src="sample.js"></script>
+  <script src="cutout-assets.js"></script>
+  <script src="cutout.js"></script>
+  <script src="prototype.js"></script>
+</body>
+</html>

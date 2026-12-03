@@ -1,0 +1,9 @@
+MediaPipe Tasks Vision, Google LLC, Apache License 2.0
+https://github.com/google-ai-edge/mediapipe
+Runtime files copied from the workspace photo-breakout/vendor directory.
+The unmodified WASM binary is gzip-compressed for the offline HTML bundle.
+
+MediaPipe Selfie Segmentation (square), Google LLC, Apache License 2.0
+https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite
+SHA-256 191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b
