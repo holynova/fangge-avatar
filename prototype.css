@@ -77,20 +77,20 @@ main { margin: 0 auto; padding-bottom: 32px; }
 .range span { display: flex; justify-content: space-between; gap: 9px; }
 .range output { color: var(--sub); font-variant-numeric: tabular-nums; font-weight: 450; white-space: nowrap; }
 .range input { width: 100%; margin: 0; accent-color: var(--accent); min-height: 19px; cursor: pointer; }
-.source-card { display: flex; gap: 12px; align-items: center; min-width: 0; }
-.source-card img { width: 56px; height: 56px; object-fit: cover; border-radius: 7px; background: var(--preview); }
-.source-card > div { min-width: 0; }
-.source-card p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .87rem; font-weight: 640; margin-bottom: 6px; }
+.source-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 5px 12px; align-items: center; }
+.source-card img { grid-row: span 2; width: 56px; height: 56px; object-fit: cover; border-radius: 7px; background: var(--preview); }
+.source-card p { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .87rem; font-weight: 640; }
+.source-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .source-card button { font-size: .84rem; }
 .photo-credit { margin-top: 8px; overflow-wrap: anywhere; color: var(--sub); font-size: .76rem; line-height: 1.4; }
 .photo-credit a { color: var(--accent); text-underline-offset: 2px; }
-.example-gallery {
+.example-gallery, .adjustment-sheet {
   width: min(680px, calc(100% - 28px)); max-width: none; max-height: min(82dvh, 760px);
   margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text);
 }
-.example-gallery::backdrop { background: #10182e80; }
-.gallery-header {
+.example-gallery::backdrop, .adjustment-sheet::backdrop { background: #10182e80; }
+.gallery-header, .adjustment-header {
   position: sticky; top: 0; z-index: 1;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface);
@@ -111,11 +111,11 @@ main { margin: 0 auto; padding-bottom: 32px; }
 .text-button { background: transparent; border-color: transparent; color: var(--sub); }
 .text-button:hover { color: var(--accent); border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .hint { font-size: .79rem; line-height: 1.45; color: var(--sub); }
-.photo-input .hint { margin-top: 9px; }
+.work-details .hint { margin-top: 8px; }
 .cutout-control { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 36px; font-size: .87rem; font-weight: 620; cursor: pointer; }
 .cutout-control input { margin: 0; width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
 .photo-input .cutout-control { margin-top: 3px; }
-.photo-input .range-grid { margin-top: 14px; }
+.work-details > .range-grid { margin-top: 14px; }
 .notice { margin-top: 8px; font-size: .82rem; color: #a3212a; }
 .preview { margin: 0; min-width: 0; container-type: inline-size; }
 .art-stage { background: var(--preview); display: grid; place-items: center; padding: 20px; margin: 10px 0; }
@@ -163,10 +163,10 @@ canvas.tiny { display: block; width: 48px; height: 48px; flex: 0 0 auto; backgro
   min-width: 0; padding: 5px 3px 7px; font-size: .76rem; line-height: 1.25;
 }
 .preset-grid canvas { display: block; width: min(100%, 62px); height: auto; border-radius: 3px; }
-.parts-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 11px; }
+.parts-subhead { margin: 16px 0 11px; }
 .part-groups { display: flex; flex-wrap: wrap; gap: 5px; }
 .part-groups button { min-height: 35px; padding: .36rem .53rem; font-size: .79rem; font-weight: 620; }
-.parts-live { display: none; }
+.open-adjustments { display: none; }
 
 @container (max-width: 282px) {
   .quality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -178,14 +178,56 @@ canvas.tiny { display: block; width: 48px; height: 48px; flex: 0 0 auto; backgro
   .quality-grid small { font-size: .66rem; letter-spacing: -.015em; }
 }
 @media (max-width: 650px) {
-  .top { padding: 0 14px; height: 52px; }
-  .workspace { width: calc(100% - 28px); margin-top: 15px; display: flex; flex-direction: column; gap: 15px; }
+  .top { padding: 0 12px; height: 44px; }
+  .workspace { width: calc(100% - 24px); margin-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
   .work-intro, .work-output, .work-controls { width: 100%; }
   .work-intro { padding: 0; background: none; border: 0; }
-  .work-intro h1 { margin-bottom: 9px; font-size: 1.55rem; }
-  .work-output { position: static; --art-size: 224px; }
-  .work-output .art-stage { padding: 12px; }
-  .work-controls { padding: 15px; border: 1px solid var(--line); border-radius: 12px; }
-  .parts-live { display: block; width: 56px; height: 56px; flex: 0 0 auto; border-radius: 5px; }
+  .work-intro h1, .preview figcaption { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .modes { display: flex; padding: 2px; }
+  .modes button { flex: 1; min-height: 44px; min-width: 0; padding: 4px; font-size: .9rem; }
+  .work-output { position: static; --art-size: clamp(128px, calc(100svh - 414px), 312px); }
+  .preview { position: relative; display: grid; gap: 6px; }
+  .work-output .art-stage { grid-row: 1; padding: 8px; margin: 0; }
+  .cutout-feedback {
+    position: absolute; top: 6px; right: 6px; max-width: calc(100% - 12px); margin: 0;
+    padding: 3px 7px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface); font-size: .72rem;
+  }
+  .quality-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .quality-grid button { min-height: 44px; gap: 2px; padding: 3px 2px 4px; }
+  .quality-grid canvas { width: min(100%, clamp(38px, 7svh, 54px)); margin-bottom: 0; }
+  .quality-grid strong { font-size: .76rem; }
+  .quality-grid small { font-size: .64rem; }
+  .result-row { gap: 8px; margin-top: 7px; padding: 0; border: 0; }
+  .result-row .primary { min-height: 44px; }
+  .result-meta { gap: 1px; }
+  .work-controls { padding: 0; border: 0; background: none; }
+  .work-controls > .work-details { display: none; }
+  .open-adjustments { display: block; }
+  .photo-input { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; }
+  .source-card { display: contents; }
+  .source-card img { display: none; }
+  .source-card p { grid-area: 1 / 1; }
+  .source-actions {
+    grid-area: 2 / 1 / auto / -1;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+  }
+  .source-actions button, .parts-heading button { min-height: 44px; padding: 4px 3px; font-size: .82rem; }
+  .photo-input .cutout-control { grid-area: 1 / 2; min-height: 44px; margin-top: 0; font-size: .79rem; }
+  .photo-input .notice { grid-column: 1 / -1; margin-top: 0; }
+  .parts-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .parts-heading button { padding-inline: 10px; }
+  .preset-grid button { min-height: 44px; gap: 2px; padding: 3px 2px 4px; }
+  .preset-grid canvas { width: min(100%, clamp(34px, 6.5svh, 50px)); }
+  .adjustment-sheet {
+    inset: auto 0 0; width: 100%; max-height: min(90dvh, 760px);
+    margin: 0; border-radius: 14px 14px 0 0; overflow: auto;
+  }
+  .adjustment-header { gap: 10px; padding: 8px 12px; }
+  .adjustment-header canvas { width: 72px; height: 72px; border-radius: 5px; flex: 0 0 auto; }
+  .adjustment-header h2 { flex: 1; font-size: 1.06rem; }
+  .adjustment-header button { min-height: 44px; color: var(--accent); font-weight: 620; }
+  .adjustment-body { padding: 4px 16px max(16px, env(safe-area-inset-bottom)); }
+  .adjustment-body .parts-subhead { margin-top: 8px; }
+  .adjustment-body .part-groups button, .adjustment-body .choice, .adjustment-body .reset { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }

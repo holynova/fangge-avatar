@@ -20,6 +20,7 @@ const app = document.querySelector('#app');
 const fileInput = document.querySelector('#photo-file');
 const live = document.querySelector('#announcement');
 const gallery = document.querySelector('#example-gallery');
+const compactLayout = matchMedia('(max-width: 650px)');
 const exampleImages = new Map();
 let partGroup = 0;
 let photo = null;
@@ -59,16 +60,21 @@ function options(key, title, choices, type = 'text') {
 
 function photoInput() {
   return `<div class="photo-input">
-    <div class="source-card"><img data-source-preview alt="当前照片" hidden><div>
-      <p data-photo-name></p><button type="button" data-action="upload" class="quiet">选择图片</button>
-      <button type="button" data-action="examples" aria-haspopup="dialog" aria-controls="example-gallery">选示例</button>
-    </div></div>
-    <p class="photo-credit" data-photo-credit hidden></p>
-    <p class="hint">照片仅在本机处理。</p>
+    <div class="source-card">
+      <img data-source-preview alt="当前照片" hidden><p data-photo-name></p>
+      <div class="source-actions">
+        <button type="button" data-action="upload">选择图片</button>
+        <button type="button" data-action="examples" aria-haspopup="dialog" aria-controls="example-gallery">选示例</button>
+        ${adjustmentsButton('构图与印像')}
+      </div>
+    </div>
     ${cutoutControl()}
     <p class="notice" data-photo-status hidden></p>
-    ${cropControls()}
   </div>`;
+}
+
+function adjustmentsButton(label) {
+  return `<button type="button" class="open-adjustments" data-action="adjustments" aria-haspopup="dialog" aria-controls="adjustment-sheet">${label}</button>`;
 }
 
 function cutoutControl() {
@@ -92,18 +98,48 @@ function partFields() {
 
 function partsEditor() {
   return `<section class="parts-editor" aria-labelledby="templates-title">
-    <div class="parts-heading"><h2 id="templates-title">人物模板</h2></div>
+    <div class="parts-heading"><h2 id="templates-title">人物模板</h2>${adjustmentsButton('五官与印像')}</div>
     <div class="preset-grid" role="group" aria-label="人物模板">${AVATAR.presets.map(({ name }, index) =>
       `<button type="button" data-preset="${index}" aria-pressed="false">
         <canvas width="192" height="192" data-preset-art="${index}" aria-hidden="true"></canvas>${name}
       </button>`).join('')}</div>
+  </section>`;
+}
+
+function partsControls() {
+  return `
     <div class="parts-subhead">
       <div class="part-groups" role="group" aria-label="自选部件">${partGroups.map(({ name }, index) =>
         `<button type="button" data-part-group="${index}" aria-pressed="${index === partGroup}">${name}</button>`).join('')}</div>
-      <canvas data-portrait data-preview-size="56" class="parts-live" aria-label="当前头像" role="img"></canvas>
     </div>
-    <div class="part-fields">${partFields()}</div>
-  </section>`;
+    <div class="part-fields">${partFields()}</div>`;
+}
+
+function workDetails() {
+  return `<div class="work-details">
+    ${state.mode === 'photo' ? `<p class="photo-credit" data-photo-credit hidden></p>
+      <p class="hint">照片仅在本机处理。</p>${cropControls()}` : partsControls()}
+    <section class="print-section"><h2>印像参数</h2>${appearance()}</section>
+    <button type="button" class="text-button reset" data-action="reset">重置参数</button>
+  </div>`;
+}
+
+function adjustmentSheet() {
+  const title = state.mode === 'photo' ? '构图与印像' : '五官与印像';
+  return `<dialog id="adjustment-sheet" class="adjustment-sheet" aria-labelledby="adjustment-title">
+    <div class="adjustment-header">
+      <canvas data-portrait data-preview-size="72" aria-label="当前头像" role="img"></canvas>
+      <h2 id="adjustment-title">${title}</h2>
+      <form method="dialog"><button type="submit" autofocus>完成</button></form>
+    </div>
+    <div class="adjustment-body"></div>
+  </dialog>`;
+}
+
+function openAdjustments() {
+  const sheet = app.querySelector('.adjustment-sheet');
+  sheet.querySelector('.adjustment-body').append(app.querySelector('.work-details'));
+  sheet.showModal();
 }
 
 function renderPresets() {
@@ -159,18 +195,22 @@ function resultRow() {
 }
 
 function renderLayout() {
+  const restoreAdjustments = compactLayout.matches && app.querySelector('.adjustment-sheet')?.open;
   app.innerHTML = header() + `<main class="workspace" aria-labelledby="main-title">
     <div class="work-intro"><h1 id="main-title">制作方格头像</h1>${modes()}</div>
     <section class="work-output" aria-label="头像预览">${preview()}${resultRow()}</section>
     <section class="work-controls" aria-label="编辑头像">
       ${state.mode === 'photo' ? photoInput() : partsEditor()}
-      <section class="print-section"><h2>印像参数</h2>${appearance()}</section>
-      <button type="button" class="text-button reset" data-action="reset">重置参数</button>
+      ${workDetails()}
     </section>
-  </main>`;
+  </main>${adjustmentSheet()}`;
   renderSource();
   if (state.mode === 'parts') renderPresets();
   renderPreview();
+  if (restoreAdjustments) {
+    app.querySelector('[data-action="adjustments"]').focus({ preventScroll: true });
+    openAdjustments();
+  }
 }
 
 function renderSource() {
@@ -387,6 +427,7 @@ app.addEventListener('click', event => {
   }
   if (action === 'upload') fileInput.click();
   if (action === 'examples') openExamples();
+  if (action === 'adjustments') openAdjustments();
   if (action === 'download') download();
   if (action === 'reset') {
     Object.assign(state, initial, { mode: state.mode });
@@ -395,6 +436,17 @@ app.addEventListener('click', event => {
     live.textContent = '已恢复默认参数。';
     app.querySelector('[data-action="reset"]')?.focus({ preventScroll: true });
   }
+});
+
+app.addEventListener('close', event => {
+  const sheet = event.target;
+  const details = sheet.querySelector('.work-details');
+  if (sheet.isConnected && details && !sheet.open) app.querySelector('.work-controls').append(details);
+}, true);
+
+compactLayout.addEventListener('change', ({ matches }) => {
+  const sheet = app.querySelector('.adjustment-sheet');
+  if (!matches && sheet.open) sheet.close();
 });
 
 app.addEventListener('change', event => {
